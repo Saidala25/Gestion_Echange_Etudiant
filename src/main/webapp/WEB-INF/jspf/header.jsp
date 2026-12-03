@@ -53,3 +53,10 @@
 </header>
 
 <main>
+    <% if (request.getAttribute("flashMessage") != null) { %>
+        <div class="container flash-container">
+            <div class="alert <%= "success".equals(request.getAttribute("flashType")) ? "alert-success" : "alert-error" %>" role="status">
+                <%= com.example.util.HtmlUtil.escape(request.getAttribute("flashMessage")) %>
+            </div>
+        </div>
+    <% } %>
