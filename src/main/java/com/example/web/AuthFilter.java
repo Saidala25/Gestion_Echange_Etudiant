@@ -38,7 +38,8 @@ public class AuthFilter implements Filter {
 
         // 3. Quel rôle a l'utilisateur, et quelle zone demande-t-il ?
         String role = (String) session.getAttribute(SessionConstants.ROLE);
-        String path = request.getServletPath();   // ex. "/etudiant/offres"
+        // adresse complète demandée, sans le nom du projet (marche pour toutes les servlets)
+        String path = request.getRequestURI().substring(request.getContextPath().length());
 
         String roleRequis = null;
         if (path.startsWith("/etudiant/")) {
