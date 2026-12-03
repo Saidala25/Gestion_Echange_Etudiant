@@ -64,7 +64,18 @@ public class AuthController extends HttpServlet {
                     session.setAttribute(SessionConstants.ROLE, SessionConstants.ROLE_ADMINISTRATEUR);
                 }
 
-                response.sendRedirect(request.getContextPath() + "/index.jsp");
+                String role = (String) session.getAttribute(SessionConstants.ROLE);
+                String cible;
+                if (SessionConstants.ROLE_ETUDIANT.equals(role)) {
+                    cible = "/etudiant/offres";
+                } else if (SessionConstants.ROLE_RESPONSABLE.equals(role)) {
+                    cible = "/responsable/dashboard";
+                } else if (SessionConstants.ROLE_ADMINISTRATEUR.equals(role)) {
+                    cible = "/admin/dashboard";
+                } else {
+                    cible = "/index.jsp";
+                }
+                response.sendRedirect(request.getContextPath() + cible);
             }
         // Logic de registre commence ici
         } else if (path.equals("/register")) {
