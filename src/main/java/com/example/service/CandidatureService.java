@@ -2,67 +2,82 @@ package com.example.service;
 
 import com.example.dao.CandidatureDao;
 import com.example.dao.CandidatureDaoImpl;
+import com.example.dao.OffreDao;
+import com.example.dao.OffreDaoImpl;
 import com.example.dao.UtilisateurDao;
 import com.example.dao.UtilisateurDaoImpl;
 import com.example.model.Candidature;
 import com.example.model.Document;
+import com.example.model.Etudiant;
+import com.example.model.Offre;
 import com.example.model.Responsable;
 import com.example.model.Utilisateur;
 import com.example.util.StatutConstants;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
-/**
- * PROPRIÉTAIRE : Personne A.
- * Les signatures ci-dessous sont le CONTRAT : ne pas les changer sans prévenir l'autre.
- * B appelle listerParOffre et changerStatut depuis l'espace responsable.
- */
 public class CandidatureService {
 
     private CandidatureDao dao = new CandidatureDaoImpl();
     private UtilisateurDao utilisateurDao = new UtilisateurDaoImpl();
+    private OffreDao offreDao = new OffreDaoImpl();
 
-    /**
-     * Dépose une candidature (statut EN_ATTENTE, date = aujourd'hui) avec ses documents.
-     * Règles : offre OUVERTE, date limite non dépassée, pas déjà postulé.
-     * @throws IllegalStateException si une règle n'est pas respectée
-     */
     public Candidature deposer(Long etudiantId, Long offreId, List<Document> documents) {
-        throw new UnsupportedOperationException("À implémenter par A");
+
+        Utilisateur u = utilisateurDao.findById(etudiantId);
+        if (!(u instanceof Etudiant)) {
+            throw new IllegalArgumentException("Étudiant introuvable");
+        }
+
+        Offre offre = offreDao.findById(offreId);
+        if (offre == null) {
+            throw new IllegalArgumentException("Offre introuvable");
+        }
+
+        if (!StatutConstants.OUVERTE.equals(offre.getStatut())) {
+            throw new IllegalStateException("Cette offre est fermée");
+        }
+        if (offre.getDateLimite() != null && offre.getDateLimite().isBefore(LocalDate.now())) {
+            throw new IllegalStateException("La date limite de cette offre est dépassée");
+        }
+        if (dao.existsByEtudiantAndOffre(etudiantId, offreId)) {
+            throw new IllegalStateException("Vous avez déjà postulé à cette offre");
+        }
+        if (documents == null || documents.isEmpty()) {
+            throw new IllegalArgumentException("Joignez au moins un document");
+        }
+
+        Candidature c = new Candidature(LocalDate.now(), StatutConstants.EN_ATTENTE);
+        c.setEtudiant((Etudiant) u);
+        c.setOffre(offre);
+        for (Document d : documents) {
+            d.setCandidature(c);
+        }
+        c.setDocuments(new ArrayList<>(documents));
+        return dao.save(c);
     }
 
-    /** Candidatures d'un étudiant, avec leurs documents. */
     public List<Candidature> listerParEtudiant(Long etudiantId) {
-        throw new UnsupportedOperationException("À implémenter par A");
+        return dao.findByEtudiantId(etudiantId);
     }
 
-    /** Candidatures reçues pour une offre, avec leurs documents. */
     public List<Candidature> listerParOffre(Long offreId) {
         return dao.findByOffreId(offreId);
     }
 
-    /**
-     * Change le statut (StatutConstants.ACCEPTEE ou REFUSEE) et enregistre le responsable validateur.
-     */
     public Candidature changerStatut(Long candidatureId, String statut, Long responsableId) {
-
-        // 1. statut autorisé ?
         if (!StatutConstants.ACCEPTEE.equals(statut) && !StatutConstants.REFUSEE.equals(statut)) {
             throw new IllegalArgumentException("Statut invalide");
         }
-
-        // 2. la candidature existe-t-elle ?
         Candidature c = dao.findById(candidatureId);
         if (c == null) {
             throw new IllegalArgumentException("Candidature introuvable");
         }
-
-        // 3. le responsable existe-t-il, et en est-ce bien un ?
         Utilisateur u = utilisateurDao.findById(responsableId);
         if (!(u instanceof Responsable)) {
             throw new IllegalArgumentException("Responsable introuvable");
         }
-
-        // 4 et 5. écrire et enregistrer
         c.setStatut(statut);
         c.setResponsableValidateur((Responsable) u);
         return dao.update(c);
