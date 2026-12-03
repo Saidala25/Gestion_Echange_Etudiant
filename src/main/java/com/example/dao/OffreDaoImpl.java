@@ -33,7 +33,8 @@ public class OffreDaoImpl extends GenericDaoImpl<Offre> implements OffreDao {
     public List<Offre> findByResponsableId(Long responsableId) {
         return executeRead(session ->
                 session.createQuery(
-                                "from Offre o where o.responsable.id = :id order by o.datePublication desc",
+                                "select o from Offre o left join fetch o.universite "
+                                        + "where o.responsable.id = :id order by o.datePublication desc",
                                 Offre.class)
                         .setParameter("id", responsableId)
                         .getResultList());

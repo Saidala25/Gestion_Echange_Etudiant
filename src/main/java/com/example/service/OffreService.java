@@ -1,37 +1,95 @@
 package com.example.service;
 
+import com.example.dao.OffreDao;
+import com.example.dao.OffreDaoImpl;
+import com.example.dao.GenericDao;
+import com.example.dao.GenericDaoImpl;
 import com.example.model.Offre;
+import com.example.model.Responsable;
+import com.example.model.UniversitePartenaire;
+import com.example.util.StatutConstants;
+import java.time.LocalDate;
 import java.util.List;
 
-/**
- * PROPRIÉTAIRE : Personne B.
- * Les signatures ci-dessous sont le CONTRAT : ne pas les changer sans prévenir l'autre.
- * A en a besoin pour afficher les offres aux étudiants : B la livre en premier.
- */
+/** Règles métier de gestion des offres de mobilité. */
 public class OffreService {
+    private final OffreDao offreDao;
+    private final GenericDao<Responsable> responsableDao;
+    private final GenericDao<UniversitePartenaire> universiteDao;
 
-    /** Offres au statut OUVERTE (et dont la date limite n'est pas dépassée), les plus récentes d'abord. */
+    public OffreService() {
+        this(new OffreDaoImpl(), new GenericDaoImpl<Responsable>(Responsable.class) {},
+                new GenericDaoImpl<UniversitePartenaire>(UniversitePartenaire.class) {});
+    }
+
+    OffreService(OffreDao offreDao, GenericDao<Responsable> responsableDao,
+                 GenericDao<UniversitePartenaire> universiteDao) {
+        this.offreDao = offreDao;
+        this.responsableDao = responsableDao;
+        this.universiteDao = universiteDao;
+    }
+
+    /** Offres ouvertes et non expirées, les plus récentes d'abord. */
     public List<Offre> listerOuvertes() {
-        throw new UnsupportedOperationException("À implémenter par B");
+        LocalDate aujourdHui = LocalDate.now();
+        return offreDao.findByStatut(StatutConstants.OUVERTE).stream()
+                .filter(o -> o.getDateLimite() == null || !o.getDateLimite().isBefore(aujourdHui))
+                .toList();
     }
 
-    /** Renvoie l'offre ou null si elle n'existe pas. */
     public Offre trouverParId(Long id) {
-        throw new UnsupportedOperationException("À implémenter par B");
+        return id == null ? null : offreDao.findById(id);
     }
 
-    /** Enregistre une nouvelle offre (statut OUVERTE, datePublication = aujourd'hui). */
     public Offre creer(Offre offre) {
-        throw new UnsupportedOperationException("À implémenter par B");
+        valider(offre);
+        offre.setId(null);
+        offre.setDatePublication(LocalDate.now());
+        offre.setStatut(StatutConstants.OUVERTE);
+        offre.setResponsable(chargerResponsable(offre.getResponsable()));
+        offre.setUniversite(chargerUniversite(offre.getUniversite()));
+        return offreDao.save(offre);
     }
 
-    /** Met à jour une offre existante. */
     public Offre modifier(Offre offre) {
-        throw new UnsupportedOperationException("À implémenter par B");
+        valider(offre);
+        if (offre.getId() == null) throw new IllegalArgumentException("L'identifiant de l'offre est obligatoire.");
+        Offre existante = offreDao.findById(offre.getId());
+        if (existante == null) throw new IllegalArgumentException("Cette offre n'existe pas.");
+        existante.setTitre(offre.getTitre().trim());
+        existante.setDescription(offre.getDescription());
+        existante.setDateLimite(offre.getDateLimite());
+        existante.setUniversite(chargerUniversite(offre.getUniversite()));
+        return offreDao.update(existante);
     }
 
-    /** Passe l'offre au statut FERMEE. */
     public void fermer(Long id) {
-        throw new UnsupportedOperationException("À implémenter par B");
+        Offre offre = trouverParId(id);
+        if (offre == null) throw new IllegalArgumentException("Cette offre n'existe pas.");
+        offre.setStatut(StatutConstants.FERMEE);
+        offreDao.update(offre);
+    }
+
+    private void valider(Offre offre) {
+        if (offre == null || offre.getTitre() == null || offre.getTitre().isBlank())
+            throw new IllegalArgumentException("Le titre de l'offre est obligatoire.");
+        if (offre.getDateLimite() != null && offre.getDateLimite().isBefore(LocalDate.now()))
+            throw new IllegalArgumentException("La date limite ne peut pas être dans le passé.");
+        if (offre.getResponsable() == null || offre.getResponsable().getId() == null)
+            throw new IllegalArgumentException("Un responsable doit être associé à l'offre.");
+        if (offre.getUniversite() == null || offre.getUniversite().getId() == null)
+            throw new IllegalArgumentException("Une université partenaire doit être sélectionnée.");
+    }
+
+    private Responsable chargerResponsable(Responsable r) {
+        Responsable resultat = r == null ? null : responsableDao.findById(r.getId());
+        if (resultat == null) throw new IllegalArgumentException("Le responsable sélectionné est introuvable.");
+        return resultat;
+    }
+
+    private UniversitePartenaire chargerUniversite(UniversitePartenaire u) {
+        UniversitePartenaire resultat = u == null ? null : universiteDao.findById(u.getId());
+        if (resultat == null) throw new IllegalArgumentException("L'université sélectionnée est introuvable.");
+        return resultat;
     }
 }
