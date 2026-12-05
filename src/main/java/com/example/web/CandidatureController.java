@@ -6,6 +6,7 @@ import com.example.model.Utilisateur;
 import com.example.service.CandidatureService;
 import com.example.service.OffreService;
 import com.example.util.SessionConstants;
+import com.example.util.StatutConstants;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
@@ -52,7 +53,8 @@ public class CandidatureController extends HttpServlet {
 
         } else if (path.equals("/etudiant/candidatures/nouvelle")) {
             Offre offre = chargerOffre(request);
-            if (offre == null) {
+            if (offre == null || !StatutConstants.OUVERTE.equals(offre.getStatut())) {
+                WebUtil.flash(request, "error", "Cette offre n'est pas ouverte aux candidatures.");
                 response.sendRedirect(ctx + "/etudiant/offres");
                 return;
             }

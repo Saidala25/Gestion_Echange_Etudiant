@@ -62,9 +62,15 @@ public class OffreController extends HttpServlet {
                 verifierProprietaire(id, responsable);
                 offreService.fermer(id);
                 WebUtil.flash(request, "success", "L'offre a été fermée.");
+            } else if ("/offres/valider".equals(path)) {
+                offreService.valider(Long.valueOf(request.getParameter("id")), responsable.getId());
+                WebUtil.flash(request, "success", "L'offre a été validée : elle est maintenant visible des étudiants.");
+            } else if ("/offres/rejeter".equals(path)) {
+                offreService.rejeter(Long.valueOf(request.getParameter("id")), responsable.getId());
+                WebUtil.flash(request, "success", "L'offre a été rejetée.");
             } else if ("/candidatures/statut".equals(path)) {
                 String statut = request.getParameter("statut");
-                if (!StatutConstants.ACCEPTEE.equals(statut) && !StatutConstants.REFUSEE.equals(statut))
+                if (!StatutConstants.PRE_ACCEPTEE.equals(statut) && !StatutConstants.REFUSEE.equals(statut))
                     throw new IllegalArgumentException("Statut de candidature invalide.");
                 Long candidatureId = Long.valueOf(request.getParameter("id"));
                 Long offreId = Long.valueOf(request.getParameter("offreId"));
@@ -74,7 +80,9 @@ public class OffreController extends HttpServlet {
                 if (!candidatureDeCetteOffre)
                     throw new IllegalArgumentException("Cette candidature ne concerne pas votre offre.");
                 candidatureService.changerStatut(candidatureId, statut, responsable.getId());
-                WebUtil.flash(request, "success", "La décision a été enregistrée.");
+                WebUtil.flash(request, "success", StatutConstants.PRE_ACCEPTEE.equals(statut)
+                        ? "Candidature retenue : elle est transmise à l'université partenaire pour la décision finale."
+                        : "Candidature refusée.");
                 response.sendRedirect(request.getContextPath() + "/responsable/offres/candidatures?id="
                         + offreId);
                 return;
@@ -96,6 +104,7 @@ public class OffreController extends HttpServlet {
             throws ServletException, IOException {
         Responsable responsable = (Responsable) WebUtil.utilisateur(request);
         request.setAttribute("offres", offreDao.findByResponsableId(responsable.getId()));
+        request.setAttribute("offresEnValidation", offreService.listerEnValidation());
         WebUtil.afficherFlash(request);
         request.setAttribute("pageTitle", "Espace responsable");
         request.getRequestDispatcher("/WEB-INF/jsp/responsable/dashboard.jsp").forward(request, response);

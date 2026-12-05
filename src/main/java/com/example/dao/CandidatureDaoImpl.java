@@ -1,6 +1,7 @@
 package com.example.dao;
 
 import com.example.model.Candidature;
+import java.util.Collection;
 import java.util.List;
 
 public class CandidatureDaoImpl extends GenericDaoImpl<Candidature> implements CandidatureDao {
@@ -31,6 +32,19 @@ public class CandidatureDaoImpl extends GenericDaoImpl<Candidature> implements C
                                         + "where c.offre.id = :id order by c.dateCandidature desc",
                                 Candidature.class)
                         .setParameter("id", offreId)
+                        .getResultList());
+    }
+
+    @Override
+    public List<Candidature> findByUniversiteIdAndStatuts(Long universiteId, Collection<String> statuts) {
+        return executeRead(session ->
+                session.createQuery(
+                                "select distinct c from Candidature c left join fetch c.documents "
+                                        + "where c.offre.universite.id = :u and c.statut in :statuts "
+                                        + "order by c.dateCandidature desc",
+                                Candidature.class)
+                        .setParameter("u", universiteId)
+                        .setParameter("statuts", statuts)
                         .getResultList());
     }
 

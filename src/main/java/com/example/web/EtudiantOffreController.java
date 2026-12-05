@@ -2,6 +2,7 @@ package com.example.web;
 
 import com.example.model.Offre;
 import com.example.service.OffreService;
+import com.example.util.StatutConstants;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -9,6 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
+/** Consultation des offres par l'étudiant : seules les offres validées (OUVERTE) sont visibles. */
 @WebServlet({"/etudiant/offres", "/etudiant/offres/detail"})
 public class EtudiantOffreController extends HttpServlet {
 
@@ -23,6 +25,7 @@ public class EtudiantOffreController extends HttpServlet {
 
         if (path.equals("/etudiant/offres")) {
             request.setAttribute("offres", offreService.listerOuvertes());
+            WebUtil.afficherFlash(request);
             request.getRequestDispatcher("/WEB-INF/views/etudiant/offres.jsp")
                     .forward(request, response);
 
@@ -36,7 +39,8 @@ public class EtudiantOffreController extends HttpServlet {
             }
 
             Offre offre = offreService.trouverParId(id);
-            if (offre == null) {
+            if (offre == null || !StatutConstants.OUVERTE.equals(offre.getStatut())) {
+                WebUtil.flash(request, "error", "Cette offre n'est pas disponible.");
                 response.sendRedirect(ctx + "/etudiant/offres");
                 return;
             }

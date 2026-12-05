@@ -39,4 +39,14 @@ public class OffreDaoImpl extends GenericDaoImpl<Offre> implements OffreDao {
                         .setParameter("id", responsableId)
                         .getResultList());
     }
+
+    @Override
+    public List<Offre> findByUniversiteId(Long universiteId) {
+        return executeRead(session ->
+                session.createQuery(
+                                "from Offre o where o.universite.id = :id order by o.datePublication desc",
+                                Offre.class)
+                        .setParameter("id", universiteId)
+                        .getResultList());
+    }
 }

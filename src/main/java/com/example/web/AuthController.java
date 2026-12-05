@@ -1,10 +1,8 @@
 package com.example.web;
 
-import com.example.model.Administrateur;
-import com.example.model.Responsable;
 import com.example.model.Etudiant;
-import com.example.service.UtilisateurService;
 import com.example.model.Utilisateur;
+import com.example.service.UtilisateurService;
 import com.example.util.SessionConstants;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -12,12 +10,18 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-
 import java.io.IOException;
-
+import java.util.Map;
 
 @WebServlet({"/login", "/register", "/logout"})
 public class AuthController extends HttpServlet {
+
+    /** Page d'arrivée après connexion, selon le rôle. Un nouveau rôle = une ligne de plus ici. */
+    private static final Map<String, String> ACCUEIL_PAR_ROLE = Map.of(
+            SessionConstants.ROLE_ETUDIANT, "/etudiant/offres",
+            SessionConstants.ROLE_RESPONSABLE, "/responsable/dashboard",
+            SessionConstants.ROLE_ADMINISTRATEUR, "/admin/dashboard",
+            SessionConstants.ROLE_UNIVERSITE, "/universite/dashboard");
 
     private UtilisateurService service = new UtilisateurService();
 
@@ -29,10 +33,12 @@ public class AuthController extends HttpServlet {
         if (path.equals("/login")) {
             request.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(request, response);
         } else if (path.equals("/register")) {
-            request.setAttribute("regleMotDePasse", UtilisateurService.REGLE_MOT_DE_PASSE);
-            request.getRequestDispatcher("/WEB-INF/views/register.jsp").forward(request, response);
+            afficherInscription(request, response);
         } else if (path.equals("/logout")) {
-            request.getSession().invalidate();
+            HttpSession session = request.getSession(false);
+            if (session != null) {
+                session.invalidate();
+            }
             response.sendRedirect(request.getContextPath() + "/index.jsp");
         }
     }
@@ -40,7 +46,7 @@ public class AuthController extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-
+        request.setCharacterEncoding("UTF-8");
         String path = request.getServletPath();
 
         if (path.equals("/login")) {
@@ -56,28 +62,14 @@ public class AuthController extends HttpServlet {
                 HttpSession session = request.getSession();
                 session.setAttribute(SessionConstants.UTILISATEUR, user);
 
-                if (user instanceof Etudiant) {
-                    session.setAttribute(SessionConstants.ROLE, SessionConstants.ROLE_ETUDIANT);
-                } else if (user instanceof Responsable) {
-                    session.setAttribute(SessionConstants.ROLE, SessionConstants.ROLE_RESPONSABLE);
-                } else if (user instanceof Administrateur) {
-                    session.setAttribute(SessionConstants.ROLE, SessionConstants.ROLE_ADMINISTRATEUR);
-                }
+                // Chaque type d'utilisateur connaît son rôle : plus de chaîne de instanceof
+                String role = user.getRole();
+                session.setAttribute(SessionConstants.ROLE, role);
 
-                String role = (String) session.getAttribute(SessionConstants.ROLE);
-                String cible;
-                if (SessionConstants.ROLE_ETUDIANT.equals(role)) {
-                    cible = "/etudiant/offres";
-                } else if (SessionConstants.ROLE_RESPONSABLE.equals(role)) {
-                    cible = "/responsable/dashboard";
-                } else if (SessionConstants.ROLE_ADMINISTRATEUR.equals(role)) {
-                    cible = "/admin/dashboard";
-                } else {
-                    cible = "/index.jsp";
-                }
+                String cible = ACCUEIL_PAR_ROLE.getOrDefault(role, "/index.jsp");
                 response.sendRedirect(request.getContextPath() + cible);
             }
-        // Logic de registre commence ici
+
         } else if (path.equals("/register")) {
             String nom = request.getParameter("nom");
             String email = request.getParameter("email");
@@ -88,9 +80,15 @@ public class AuthController extends HttpServlet {
                 response.sendRedirect(request.getContextPath() + "/login");
             } catch (IllegalArgumentException e) {
                 request.setAttribute("erreur", e.getMessage());
-                request.setAttribute("regleMotDePasse", UtilisateurService.REGLE_MOT_DE_PASSE);
-                request.getRequestDispatcher("/WEB-INF/views/register.jsp").forward(request, response);
+                afficherInscription(request, response);
             }
         }
+    }
+
+    /** Affiche le formulaire d'inscription avec la règle du mot de passe (une seule source : le service). */
+    private void afficherInscription(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        request.setAttribute("regleMotDePasse", UtilisateurService.REGLE_MOT_DE_PASSE);
+        request.getRequestDispatcher("/WEB-INF/views/register.jsp").forward(request, response);
     }
 }

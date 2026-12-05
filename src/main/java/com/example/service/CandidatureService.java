@@ -36,7 +36,7 @@ public class CandidatureService {
         }
 
         if (!StatutConstants.OUVERTE.equals(offre.getStatut())) {
-            throw new IllegalStateException("Cette offre est fermée");
+            throw new IllegalStateException("Cette offre n'est pas ouverte aux candidatures");
         }
         if (offre.getDateLimite() != null && offre.getDateLimite().isBefore(LocalDate.now())) {
             throw new IllegalStateException("La date limite de cette offre est dépassée");
@@ -66,13 +66,25 @@ public class CandidatureService {
         return dao.findByOffreId(offreId);
     }
 
+    /** Candidatures d'une université (via ses offres) qui ont l'un des statuts demandés. */
+    public List<Candidature> listerPourUniversite(Long universiteId, List<String> statuts) {
+        return universiteId == null ? List.of() : dao.findByUniversiteIdAndStatuts(universiteId, statuts);
+    }
+
+    /**
+     * Étape 1 : le responsable étudie une candidature reçue (EN_ATTENTE).
+     * Il la retient (PRE_ACCEPTEE, elle passe à l'université) ou la refuse (REFUSEE, définitif).
+     */
     public Candidature changerStatut(Long candidatureId, String statut, Long responsableId) {
-        if (!StatutConstants.ACCEPTEE.equals(statut) && !StatutConstants.REFUSEE.equals(statut)) {
+        if (!StatutConstants.PRE_ACCEPTEE.equals(statut) && !StatutConstants.REFUSEE.equals(statut)) {
             throw new IllegalArgumentException("Statut invalide");
         }
         Candidature c = dao.findById(candidatureId);
         if (c == null) {
             throw new IllegalArgumentException("Candidature introuvable");
+        }
+        if (!StatutConstants.EN_ATTENTE.equals(c.getStatut())) {
+            throw new IllegalStateException("Cette candidature a déjà été traitée par un responsable.");
         }
         Utilisateur u = utilisateurDao.findById(responsableId);
         if (!(u instanceof Responsable)) {
@@ -81,5 +93,30 @@ public class CandidatureService {
         c.setStatut(statut);
         c.setResponsableValidateur((Responsable) u);
         return dao.update(c);
+    }
+
+    /**
+     * Étape 2 : l'université partenaire prend la décision finale sur une candidature
+     * retenue par un responsable (PRE_ACCEPTEE) pour l'une de SES offres.
+     */
+    public Candidature decisionFinale(Long candidatureId, String statut, Long universiteId) {
+        if (!StatutConstants.ACCEPTEE.equals(statut) && !StatutConstants.REFUSEE.equals(statut)) {
+            throw new IllegalArgumentException("Statut invalide");
+        }
+        Candidature c = candidatureDeLUniversite(candidatureId, universiteId);
+        if (!StatutConstants.PRE_ACCEPTEE.equals(c.getStatut())) {
+            throw new IllegalStateException("Cette candidature n'est pas en attente de votre décision.");
+        }
+        c.setStatut(statut);
+        return dao.update(c);
+    }
+
+    private Candidature candidatureDeLUniversite(Long candidatureId, Long universiteId) {
+        Candidature c = candidatureId == null ? null : dao.findById(candidatureId);
+        if (c == null || universiteId == null || c.getOffre() == null || c.getOffre().getUniversite() == null
+                || !universiteId.equals(c.getOffre().getUniversite().getId())) {
+            throw new IllegalArgumentException("Candidature introuvable.");
+        }
+        return c;
     }
 }

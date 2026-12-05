@@ -5,6 +5,7 @@
 <%
     List<Utilisateur> comptes = (List<Utilisateur>) request.getAttribute("utilisateurs");
     List<Utilisateur> universitesListe = (List<Utilisateur>) request.getAttribute("universites");
+    Utilisateur moi = (Utilisateur) utilisateur;   // "utilisateur" est déclaré par header.jsp
 %>
 <div class="container">
     <h1>Administration</h1>
@@ -29,22 +30,29 @@
 
     <h2>Comptes utilisateurs</h2>
     <% if (comptes == null || comptes.isEmpty()) { %><div class="empty-state">Aucun compte à afficher.</div><% } else { %>
-    <div class="table-wrap"><table class="table"><thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>État</th><th>Action</th></tr></thead><tbody>
-        <% for (Utilisateur compte : comptes) { %><tr>
-            <td><%= HtmlUtil.escape(compte.getNom()) %></td><td><%= HtmlUtil.escape(compte.getEmail()) %></td>
-            <td><%= HtmlUtil.escape(compte.getClass().getSimpleName()) %></td>
-            <td><span class="badge <%= compte.isActif() ? "badge-acceptee" : "badge-fermee" %>"><%= compte.isActif() ? "Actif" : "Désactivé" %></span></td>
-            <td><form method="post" action="<%= request.getContextPath() %>/admin/comptes/activation" class="inline-form">
-                <input type="hidden" name="id" value="<%= compte.getId() %>"><input type="hidden" name="actif" value="<%= !compte.isActif() %>">
-                <button class="btn btn-small <%= compte.isActif() ? "btn-danger" : "btn-solid" %>" type="submit"><%= compte.isActif() ? "Désactiver" : "Activer" %></button>
-            </form></td>
-        </tr><% } %>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>État</th><th>Actions</th></tr></thead><tbody>
+    <% for (Utilisateur compte : comptes) { %><tr>
+        <td><%= HtmlUtil.escape(compte.getNom()) %></td><td><%= HtmlUtil.escape(compte.getEmail()) %></td>
+        <td><%= HtmlUtil.escape(compte.getRole()) %></td>
+        <td><span class="badge <%= compte.isActif() ? "badge-acceptee" : "badge-fermee" %>"><%= compte.isActif() ? "Actif" : "Désactivé" %></span></td>
+        <td class="actions-cell"><form method="post" action="<%= request.getContextPath() %>/admin/comptes/activation" class="inline-form">
+            <input type="hidden" name="id" value="<%= compte.getId() %>"><input type="hidden" name="actif" value="<%= !compte.isActif() %>">
+            <button class="btn btn-small <%= compte.isActif() ? "btn-danger" : "btn-solid" %>" type="submit"><%= compte.isActif() ? "Désactiver" : "Activer" %></button>
+        </form>
+            <a class="btn btn-small btn-secondary-light" href="<%= request.getContextPath() %>/admin/comptes/modifier?id=<%= compte.getId() %>">Modifier</a>
+            <% if (moi == null || !moi.getId().equals(compte.getId())) { %>
+            <form method="post" action="<%= request.getContextPath() %>/admin/comptes/supprimer" class="inline-form" onsubmit="return confirm('Supprimer définitivement ce compte ?');">
+                <input type="hidden" name="id" value="<%= compte.getId() %>">
+                <button class="btn btn-small btn-danger" type="submit">Supprimer</button>
+            </form>
+            <% } %></td>
+    </tr><% } %>
     </tbody></table></div><% } %>
 
     <h2 class="section-heading">Universités partenaires</h2>
     <% if (universitesListe == null || universitesListe.isEmpty()) { %><div class="empty-state">Aucune université partenaire enregistrée.</div><% } else { %>
     <div class="table-wrap"><table class="table"><thead><tr><th>Nom</th><th>Email</th><th>État</th></tr></thead><tbody>
-        <% for (Utilisateur universite : universitesListe) { %><tr><td><%= HtmlUtil.escape(universite.getNom()) %></td><td><%= HtmlUtil.escape(universite.getEmail()) %></td><td><%= universite.isActif() ? "Active" : "Désactivée" %></td></tr><% } %>
+    <% for (Utilisateur universite : universitesListe) { %><tr><td><%= HtmlUtil.escape(universite.getNom()) %></td><td><%= HtmlUtil.escape(universite.getEmail()) %></td><td><%= universite.isActif() ? "Active" : "Désactivée" %></td></tr><% } %>
     </tbody></table></div><% } %>
 </div>
 <%@ include file="/WEB-INF/jspf/footer.jsp" %>

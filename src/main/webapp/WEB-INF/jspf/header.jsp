@@ -13,6 +13,7 @@
     /etudiant/offres  /etudiant/candidatures
     /responsable/dashboard
     /admin/dashboard
+    /universite/dashboard
 --%>
 <%
     String ctx = request.getContextPath();
@@ -36,27 +37,29 @@
         <a href="<%= ctx %>/index.jsp">Accueil</a>
 
         <% if (SessionConstants.ROLE_ETUDIANT.equals(role)) { %>
-            <a href="<%= ctx %>/etudiant/offres">Offres</a>
-            <a href="<%= ctx %>/etudiant/candidatures">Mes candidatures</a>
+        <a href="<%= ctx %>/etudiant/offres">Offres</a>
+        <a href="<%= ctx %>/etudiant/candidatures">Mes candidatures</a>
         <% } else if (SessionConstants.ROLE_RESPONSABLE.equals(role)) { %>
-            <a href="<%= ctx %>/responsable/dashboard">Tableau de bord</a>
+        <a href="<%= ctx %>/responsable/dashboard">Tableau de bord</a>
         <% } else if (SessionConstants.ROLE_ADMINISTRATEUR.equals(role)) { %>
-            <a href="<%= ctx %>/admin/dashboard">Administration</a>
+        <a href="<%= ctx %>/admin/dashboard">Administration</a>
+        <% } else if (SessionConstants.ROLE_UNIVERSITE.equals(role)) { %>
+        <a href="<%= ctx %>/universite/dashboard">Mes offres</a>
         <% } %>
 
         <% if (utilisateur == null) { %>
-            <a href="<%= ctx %>/login">Connexion</a>
+        <a href="<%= ctx %>/login">Connexion</a>
         <% } else { %>
-            <a href="<%= ctx %>/logout">Déconnexion</a>
+        <a href="<%= ctx %>/logout">Déconnexion</a>
         <% } %>
     </nav>
 </header>
 
 <main>
-    <% if (request.getAttribute("flashMessage") != null) { %>
-        <div class="container flash-container">
-            <div class="alert <%= "success".equals(request.getAttribute("flashType")) ? "alert-success" : "alert-error" %>" role="status">
-                <%= com.example.util.HtmlUtil.escape(request.getAttribute("flashMessage")) %>
-            </div>
+        <% if (request.getAttribute("flashMessage") != null) { %>
+    <div class="container flash-container">
+        <div class="alert <%= "success".equals(request.getAttribute("flashType")) ? "alert-success" : "alert-error" %>" role="status">
+            <%= com.example.util.HtmlUtil.escape(request.getAttribute("flashMessage")) %>
         </div>
-    <% } %>
+    </div>
+        <% } %>

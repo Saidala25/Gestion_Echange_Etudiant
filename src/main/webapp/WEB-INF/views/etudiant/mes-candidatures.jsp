@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.util.List, com.example.model.Candidature, com.example.model.Document, com.example.util.HtmlUtil, com.example.util.StatutConstants" %>
+<%@ page import="java.util.List, com.example.model.Candidature, com.example.model.Document, com.example.util.CandidatureVue, com.example.util.HtmlUtil" %>
 <% request.setAttribute("pageTitle", "Mes candidatures"); %>
 <%@ include file="/WEB-INF/jspf/header.jsp" %>
 
@@ -20,11 +20,7 @@
             <th>Documents</th>
             <th>Statut</th>
         </tr>
-        <% for (Candidature c : candidatures) {
-            String badge = StatutConstants.ACCEPTEE.equals(c.getStatut()) ? "badge-acceptee"
-                    : StatutConstants.REFUSEE.equals(c.getStatut()) ? "badge-refusee"
-                    : "badge-attente";
-        %>
+        <% for (Candidature c : candidatures) { %>
         <tr>
             <td><%= HtmlUtil.escape(c.getOffre().getTitre()) %></td>
             <td><%= c.getDateCandidature() %></td>
@@ -35,7 +31,7 @@
                 <%     }
                 } %>
             </td>
-            <td><span class="badge <%= badge %>"><%= HtmlUtil.escape(c.getStatut()) %></span></td>
+            <td><span class="badge <%= CandidatureVue.badge(c.getStatut()) %>"><%= HtmlUtil.escape(CandidatureVue.libelle(c.getStatut())) %></span></td>
         </tr>
         <% } %>
     </table>

@@ -11,13 +11,21 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import java.util.Map;
 
 /**
- * Gardien des zones protégées : /etudiant/*, /responsable/*, /admin/*.
+ * Gardien des zones protégées. Chaque zone est réservée à un rôle.
  * Les autres adresses (/login, /register, /index.jsp, /css/...) ne passent pas par ici.
  */
-@WebFilter({"/etudiant/*", "/responsable/*", "/admin/*"})
+@WebFilter({"/etudiant/*", "/responsable/*", "/admin/*", "/universite/*"})
 public class AuthFilter implements Filter {
+
+    /** Zone (début de l'adresse) -> rôle autorisé. Une nouvelle zone = une ligne de plus ici. */
+    private static final Map<String, String> ZONES = Map.of(
+            "/etudiant/", SessionConstants.ROLE_ETUDIANT,
+            "/responsable/", SessionConstants.ROLE_RESPONSABLE,
+            "/admin/", SessionConstants.ROLE_ADMINISTRATEUR,
+            "/universite/", SessionConstants.ROLE_UNIVERSITE);
 
     @Override
     public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
@@ -36,21 +44,23 @@ public class AuthFilter implements Filter {
             return;
         }
 
-        // 3. Quel rôle a l'utilisateur, et quelle zone demande-t-il ?
-        String role = (String) session.getAttribute(SessionConstants.ROLE);
-        // adresse complète demandée, sans le nom du projet (marche pour toutes les servlets)
-        String path = request.getRequestURI().substring(request.getContextPath().length());
+        // 3. Adresse réellement demandée, sans le nom du projet.
+        //    (getServletPath() ne convient pas : pour une servlet déclarée avec "/*" il omet la fin.)
+        String path = request.getRequestURI().substring(ctx.length());
+        if (!path.endsWith("/")) {
+            path = path + "/";
+        }
 
         String roleRequis = null;
-        if (path.startsWith("/etudiant/")) {
-            roleRequis = SessionConstants.ROLE_ETUDIANT;
-        } else if (path.startsWith("/responsable/")) {
-            roleRequis = SessionConstants.ROLE_RESPONSABLE;
-        } else if (path.startsWith("/admin/")) {
-            roleRequis = SessionConstants.ROLE_ADMINISTRATEUR;
+        for (Map.Entry<String, String> zone : ZONES.entrySet()) {
+            if (path.startsWith(zone.getKey())) {
+                roleRequis = zone.getValue();
+                break;
+            }
         }
 
         // 4. Mauvais rôle pour cette zone : retour à l'accueil
+        String role = (String) session.getAttribute(SessionConstants.ROLE);
         if (roleRequis == null || !roleRequis.equals(role)) {
             response.sendRedirect(ctx + "/index.jsp");
             return;

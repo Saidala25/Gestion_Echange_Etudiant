@@ -30,9 +30,9 @@ public class Offre {
     @Column(nullable = false, length = 20, columnDefinition = "varchar(20) default 'OUVERTE'")
     private String statut = StatutConstants.OUVERTE;
 
-    // Plusieurs offres peuvent être gérées par un responsable
+    // Responsable qui valide (ou rejette) l'offre : vide tant que l'offre est en attente de validation
     @ManyToOne
-    @JoinColumn(name = "responsable_id", nullable = false)
+    @JoinColumn(name = "responsable_id")
     private Responsable responsable;
 
     // Plusieurs offres peuvent appartenir à une université

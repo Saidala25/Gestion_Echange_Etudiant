@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="com.example.model.Offre" %>
+<%@ page import="com.example.model.Offre, com.example.util.HtmlUtil" %>
 <% request.setAttribute("pageTitle", "Détail de l'offre"); %>
 <%@ include file="/WEB-INF/jspf/header.jsp" %>
 
@@ -8,10 +8,10 @@
 %>
 
 <div class="container">
-    <h1><%= offre.getTitre() %></h1>
+    <h1><%= HtmlUtil.escape(offre.getTitre()) %></h1>
 
     <div class="form-card" style="max-width: 800px; margin: 0;">
-        <p><strong>Université :</strong> <%= offre.getUniversite().getNom() %></p>
+        <p><strong>Université :</strong> <%= HtmlUtil.escape(offre.getUniversite().getNom()) %></p>
         <p><strong>Publiée le :</strong> <%= offre.getDatePublication() %></p>
         <% if (offre.getDateLimite() != null) { %>
         <p><strong>Date limite :</strong> <%= offre.getDateLimite() %></p>
@@ -21,7 +21,7 @@
             <span class="badge badge-ouverte"><%= offre.getStatut() %></span>
         </p>
         <br>
-        <p><%= offre.getDescription() %></p>
+        <p><%= HtmlUtil.escape(offre.getDescription()) %></p>
         <br>
         <a class="btn btn-solid"
            href="<%= request.getContextPath() %>/etudiant/candidatures/nouvelle?offreId=<%= offre.getId() %>">

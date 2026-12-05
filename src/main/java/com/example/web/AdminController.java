@@ -2,6 +2,7 @@ package com.example.web;
 
 import com.example.model.Responsable;
 import com.example.model.UniversitePartenaire;
+import com.example.model.Utilisateur;
 import com.example.service.AdminService;
 import com.example.util.SessionConstants;
 import jakarta.servlet.ServletException;
@@ -25,8 +26,27 @@ public class AdminController extends HttpServlet {
             WebUtil.afficherFlash(request);
             request.setAttribute("pageTitle", "Administration");
             request.getRequestDispatcher("/WEB-INF/jsp/admin/dashboard.jsp").forward(request, response);
+        } else if ("/comptes/modifier".equals(path)) {
+            Utilisateur compte = lireCompte(request.getParameter("id"));
+            if (compte == null) {
+                response.sendError(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+            request.setAttribute("compte", compte);
+            WebUtil.afficherFlash(request);
+            request.setAttribute("pageTitle", "Modifier un compte");
+            request.getRequestDispatcher("/WEB-INF/jsp/admin/compte-form.jsp").forward(request, response);
         } else {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
+        }
+    }
+
+    /** Le compte demandé, ou null si l'identifiant est absent, invalide ou inconnu. */
+    private Utilisateur lireCompte(String id) {
+        try {
+            return adminService.trouverCompte(Long.valueOf(id));
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 
@@ -54,10 +74,18 @@ public class AdminController extends HttpServlet {
                     throw new IllegalArgumentException("Vous ne pouvez pas désactiver votre propre compte.");
                 adminService.changerActivation(id, actif);
                 WebUtil.flash(request, "success", actif ? "Le compte a été activé." : "Le compte a été désactivé.");
+            } else if ("/comptes/modifier".equals(path)) {
+                adminService.modifierCompte(Long.valueOf(request.getParameter("id")),
+                        request.getParameter("nom"), request.getParameter("email"));
+                WebUtil.flash(request, "success", "Le compte a été modifié.");
+            } else if ("/comptes/supprimer".equals(path)) {
+                adminService.supprimerCompte(Long.valueOf(request.getParameter("id")),
+                        WebUtil.utilisateur(request).getId());
+                WebUtil.flash(request, "success", "Le compte a été supprimé.");
             } else {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND); return;
             }
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             WebUtil.flash(request, "error", e.getMessage());
         } catch (RuntimeException e) {
             getServletContext().log("Erreur pendant une opération d'administration", e);

@@ -54,6 +54,43 @@ public class AdminService {
         utilisateurDao.update(utilisateur);
     }
 
+    /** Renvoie le compte ou null s'il n'existe pas. */
+    public Utilisateur trouverCompte(Long id) {
+        return id == null ? null : utilisateurDao.findById(id);
+    }
+
+    /** Modifie le nom et l'email d'un compte (l'email reste unique). */
+    public Utilisateur modifierCompte(Long id, String nom, String email) {
+        if (vide(nom) || vide(email))
+            throw new IllegalArgumentException("Le nom et l'email sont obligatoires.");
+        Utilisateur compte = trouverCompte(id);
+        if (compte == null) throw new IllegalArgumentException("Ce compte n'existe pas.");
+        String nouvelEmail = email.trim().toLowerCase();
+        Utilisateur autre = utilisateurDao.findByEmail(nouvelEmail);
+        if (autre != null && !autre.getId().equals(compte.getId()))
+            throw new IllegalArgumentException("Cette adresse email est déjà utilisée.");
+        compte.setNom(nom.trim());
+        compte.setEmail(nouvelEmail);
+        return utilisateurDao.update(compte);
+    }
+
+    /**
+     * Supprime un compte. Refusé pour son propre compte, et pour un compte déjà lié à des
+     * offres ou à des candidatures (la base l'interdit : il faut le désactiver à la place).
+     */
+    public void supprimerCompte(Long id, Long administrateurCourantId) {
+        if (id == null) throw new IllegalArgumentException("L'identifiant du compte est obligatoire.");
+        if (id.equals(administrateurCourantId))
+            throw new IllegalArgumentException("Vous ne pouvez pas supprimer votre propre compte.");
+        if (utilisateurDao.findById(id) == null) throw new IllegalArgumentException("Ce compte n'existe pas.");
+        try {
+            utilisateurDao.delete(id);
+        } catch (RuntimeException e) {
+            throw new IllegalStateException(
+                    "Ce compte est lié à des offres ou à des candidatures : désactivez-le plutôt que de le supprimer.");
+        }
+    }
+
     public List<Utilisateur> listerUniversites() {
         return utilisateurDao.findByRole(SessionConstants.ROLE_UNIVERSITE);
     }
