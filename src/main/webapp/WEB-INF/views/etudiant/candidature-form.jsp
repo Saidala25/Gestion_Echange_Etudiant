@@ -6,7 +6,7 @@
     Offre offre = (Offre) request.getAttribute("offre");
 %>
 
-<div class="form-card">
+<section class="form-card upload-card">
     <h1>Postuler : <%= HtmlUtil.escape(offre.getTitre()) %></h1>
 
     <form method="post" enctype="multipart/form-data"
@@ -15,13 +15,13 @@
         <div class="form-group">
             <label for="documents">Documents (CV, lettre de motivation, relevés...)</label>
             <input type="file" id="documents" name="documents" multiple required
-                   accept=".pdf,.png,.jpg,.jpeg,.doc,.docx">
-            <small>PDF, images ou Word. 5 Mo maximum par fichier.</small>
+                   aria-describedby="documents-help" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx">
+            <small id="documents-help">PDF, images ou Word. 5 Mo maximum par fichier.</small>
         </div>
 
         <button type="submit" class="btn btn-solid">Envoyer ma candidature</button>
         <a class="btn btn-small" href="<%= request.getContextPath() %>/etudiant/offres/detail?id=<%= offre.getId() %>">Annuler</a>
     </form>
-</div>
+</section>
 
 <%@ include file="/WEB-INF/jspf/footer.jsp" %>

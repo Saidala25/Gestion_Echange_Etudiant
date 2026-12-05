@@ -23,7 +23,7 @@
     <div class="empty-state">Vous n'avez pas encore proposé d'offre.</div>
     <% } else { %>
     <div class="table-wrap"><table class="table">
-        <thead><tr><th>Titre</th><th>Proposée le</th><th>Date limite</th><th>Statut</th><th>Actions</th></tr></thead>
+        <caption class="sr-only">Offres proposées par cette université</caption><thead><tr><th scope="col">Titre</th><th scope="col">Proposée le</th><th scope="col">Date limite</th><th scope="col">Statut</th><th scope="col">Actions</th></tr></thead>
         <tbody>
         <% for (Offre offre : offres) {
             boolean modifiable = StatutConstants.EN_VALIDATION.equals(offre.getStatut())

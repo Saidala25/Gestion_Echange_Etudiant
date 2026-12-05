@@ -10,8 +10,8 @@
     <p>Rôle : <strong><%= HtmlUtil.escape(compteForm.getRole()) %></strong></p>
     <form class="form-card form-card-wide" method="post" action="<%= request.getContextPath() %>/admin/comptes/modifier">
         <input type="hidden" name="id" value="<%= compteForm.getId() %>">
-        <div class="form-group"><label for="nom">Nom</label><input id="nom" name="nom" maxlength="255" required value="<%= HtmlUtil.escape(compteForm.getNom()) %>"></div>
-        <div class="form-group"><label for="email">Email</label><input id="email" name="email" type="email" maxlength="255" required value="<%= HtmlUtil.escape(compteForm.getEmail()) %>"></div>
+        <div class="form-group"><label for="nom">Nom</label><input id="nom" name="nom" autocomplete="name" maxlength="255" required value="<%= HtmlUtil.escape(compteForm.getNom()) %>"></div>
+        <div class="form-group"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="255" required value="<%= HtmlUtil.escape(compteForm.getEmail()) %>"></div>
         <div class="form-actions"><button class="btn btn-solid" type="submit">Enregistrer</button><a class="btn btn-secondary-light" href="<%= request.getContextPath() %>/admin/dashboard">Annuler</a></div>
     </form>
 </div>

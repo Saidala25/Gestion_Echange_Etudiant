@@ -8,8 +8,10 @@
 %>
 <div class="container">
     <p><a href="<%= request.getContextPath() %>/universite/dashboard">&larr; Retour à mes offres</a></p>
-    <h1>Candidatures retenues</h1>
-    <p>Ces candidatures ont été retenues par un responsable pour vos offres. Consultez les dossiers puis prenez la décision finale.</p>
+    <div class="page-title">
+        <div><p class="page-eyebrow">Décision finale</p><h1>Candidatures retenues</h1></div>
+        <p class="page-summary">Ces dossiers ont été présélectionnés par un responsable. Consultez-les et prenez votre décision finale.</p>
+    </div>
 
     <h2>À décider</h2>
     <% if (aDecider == null || aDecider.isEmpty()) { %>
@@ -62,7 +64,7 @@
     <% if (acceptees == null || acceptees.isEmpty()) { %>
     <div class="empty-state">Aucune candidature acceptée pour le moment.</div>
     <% } else { %>
-    <div class="table-wrap"><table class="table">
+    <div class="table-wrap"><table class="table"><caption class="sr-only">Candidatures acceptées</caption>
         <thead><tr><th>Étudiant</th><th>Offre</th><th>Déposée le</th><th>Statut</th></tr></thead>
         <tbody>
         <% for (Candidature candidature : acceptees) { %>

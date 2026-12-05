@@ -8,7 +8,10 @@
 %>
 <div class="container">
     <p><a href="<%= request.getContextPath() %>/responsable/dashboard">&larr; Retour aux offres</a></p>
-    <h1>Candidatures : <%= HtmlUtil.escape(offreCourante.getTitre()) %></h1>
+    <div class="page-title">
+        <div><p class="page-eyebrow">Suivi des dossiers</p><h1>Candidatures : <%= HtmlUtil.escape(offreCourante.getTitre()) %></h1></div>
+        <p class="page-summary">Consultez les dossiers reçus et mettez à jour leur statut de présélection.</p>
+    </div>
     <% if (candidatures == null || candidatures.isEmpty()) { %>
     <div class="empty-state">Aucune candidature reçue pour cette offre.</div>
     <% } else { %>

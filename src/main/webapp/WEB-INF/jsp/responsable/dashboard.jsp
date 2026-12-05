@@ -16,7 +16,7 @@
     <div class="empty-state">Aucune offre n'attend votre validation.</div>
     <% } else { %>
     <div class="table-wrap"><table class="table">
-        <thead><tr><th>Offre</th><th>Université</th><th>Date limite</th><th>Actions</th></tr></thead>
+        <caption class="sr-only">Offres en attente de validation</caption><thead><tr><th scope="col">Offre</th><th scope="col">Université</th><th scope="col">Date limite</th><th scope="col">Actions</th></tr></thead>
         <tbody>
         <% for (Offre proposee : enValidation) { %>
         <tr>
@@ -50,7 +50,7 @@
     <div class="empty-state">Aucune offre n'est encore enregistrée.</div>
     <% } else { %>
     <div class="table-wrap"><table class="table">
-        <thead><tr><th>Titre</th><th>Université</th><th>Publication</th><th>Date limite</th><th>Statut</th><th>Actions</th></tr></thead>
+        <caption class="sr-only">Offres gérées par le responsable</caption><thead><tr><th scope="col">Titre</th><th scope="col">Université</th><th scope="col">Publication</th><th scope="col">Date limite</th><th scope="col">Statut</th><th scope="col">Actions</th></tr></thead>
         <tbody>
         <% for (Offre offre : offres) { %>
         <tr>

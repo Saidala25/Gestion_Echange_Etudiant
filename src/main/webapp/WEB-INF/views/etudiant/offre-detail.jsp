@@ -10,7 +10,8 @@
 <div class="container">
     <h1><%= HtmlUtil.escape(offre.getTitre()) %></h1>
 
-    <div class="form-card" style="max-width: 800px; margin: 0;">
+    <section class="form-card offer-detail-card" aria-label="D&#233;tails de l'offre">
+        <div class="offer-meta">
         <p><strong>Université :</strong> <%= HtmlUtil.escape(offre.getUniversite().getNom()) %></p>
         <p><strong>Publiée le :</strong> <%= offre.getDatePublication() %></p>
         <% if (offre.getDateLimite() != null) { %>
@@ -20,16 +21,17 @@
             <strong>Statut :</strong>
             <span class="badge badge-ouverte"><%= offre.getStatut() %></span>
         </p>
-        <br>
-        <p><%= HtmlUtil.escape(offre.getDescription()) %></p>
-        <br>
+        </div>
+        <div class="offer-description"><%= HtmlUtil.escape(offre.getDescription()) %></div>
+        <div class="form-actions">
         <a class="btn btn-solid"
            href="<%= request.getContextPath() %>/etudiant/candidatures/nouvelle?offreId=<%= offre.getId() %>">
             Postuler
         </a>
         <a class="btn btn-small"
            href="<%= request.getContextPath() %>/etudiant/offres">Retour aux offres</a>
-    </div>
+        </div>
+    </section>
 </div>
 
 <%@ include file="/WEB-INF/jspf/footer.jsp" %>

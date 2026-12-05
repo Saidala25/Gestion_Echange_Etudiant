@@ -4,7 +4,10 @@
 <%@ include file="/WEB-INF/jspf/header.jsp" %>
 
 <div class="container">
-    <h1>Offres de mobilité</h1>
+    <div class="page-title">
+        <div><p class="page-eyebrow">Catalogue des opportunités</p><h1>Offres de mobilité</h1></div>
+        <p class="page-summary">Explorez les programmes proposés par nos universités partenaires et trouvez la prochaine étape de votre parcours.</p>
+    </div>
 
     <%
         List<Offre> offres = (List<Offre>) request.getAttribute("offres");
@@ -12,9 +15,9 @@
     %>
     <p>Aucune offre ouverte pour le moment.</p>
     <% } else { %>
-    <div class="cards">
+    <div class="cards" aria-label="Liste des offres de mobilité">
         <% for (Offre o : offres) { %>
-        <div class="card">
+        <article class="card">
             <h3><%= HtmlUtil.escape(o.getTitre()) %></h3>
             <p><%= HtmlUtil.escape(o.getUniversite().getNom()) %></p>
             <p>
@@ -27,7 +30,7 @@
                href="<%= request.getContextPath() %>/etudiant/offres/detail?id=<%= o.getId() %>">
                 Voir le détail
             </a>
-        </div>
+        </article>
         <% } %>
     </div>
     <% } %>
