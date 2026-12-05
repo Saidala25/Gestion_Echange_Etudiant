@@ -7,6 +7,8 @@ import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 
+import com.example.util.SessionConstants;
+
 @Entity
 @DiscriminatorValue("RESPONSABLE")
 public class Responsable extends Utilisateur {
@@ -39,5 +41,10 @@ public class Responsable extends Utilisateur {
 
     public void setCandidaturesTraitees(List<Candidature> candidaturesTraitees) {
         this.candidaturesTraitees = candidaturesTraitees;
+    }
+
+    @Override
+    public String getRole() {
+        return SessionConstants.ROLE_RESPONSABLE;
     }
 }

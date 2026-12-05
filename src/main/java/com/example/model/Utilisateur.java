@@ -37,6 +37,10 @@ public abstract class Utilisateur {
         this.motDePasse = motDePasse;
     }
 
+    /** Rôle de l'utilisateur (voir SessionConstants.ROLE_*). Chaque type d'utilisateur donne le sien. */
+    @Transient
+    public abstract String getRole();
+
     // Getters et Setters
 
     public Long getId() {
