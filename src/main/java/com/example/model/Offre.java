@@ -23,39 +23,39 @@ public class Offre {
 
     private LocalDate datePublication;
 
-    // Date limite pour postuler (facultative)
+
     private LocalDate dateLimite;
 
-    // OUVERTE ou FERMEE (voir StatutConstants)
+
     @Column(nullable = false, length = 20, columnDefinition = "varchar(20) default 'OUVERTE'")
     private String statut = StatutConstants.OUVERTE;
 
-    // Responsable qui valide (ou rejette) l'offre : vide tant que l'offre est en attente de validation
+
     @ManyToOne
     @JoinColumn(name = "responsable_id")
     private Responsable responsable;
 
-    // Plusieurs offres peuvent appartenir à une université
+
     @ManyToOne
     @JoinColumn(name = "universite_id", nullable = false)
     private UniversitePartenaire universite;
 
-    // Une offre peut recevoir plusieurs candidatures
+
     @OneToMany(mappedBy = "offre")
     private List<Candidature> candidatures = new ArrayList<>();
 
-    // Constructeur vide
+
     public Offre() {
     }
 
-    // Constructeur avec les informations principales
+
     public Offre(String titre, String description, LocalDate datePublication) {
         this.titre = titre;
         this.description = description;
         this.datePublication = datePublication;
     }
 
-    // Getters et Setters
+
 
     public Long getId() {
         return id;

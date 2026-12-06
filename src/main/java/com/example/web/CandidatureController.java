@@ -29,7 +29,6 @@ import java.util.UUID;
 @MultipartConfig(maxFileSize = 5 * 1024 * 1024, maxRequestSize = 15 * 1024 * 1024)
 public class CandidatureController extends HttpServlet {
 
-    // Dossier de stockage des fichiers : hors du projet, donc jamais envoyé sur GitHub
     private static final Path DOSSIER_UPLOADS =
             Paths.get(System.getProperty("user.home"), "gestion-echange-uploads");
     private static final Set<String> EXTENSIONS = Set.of("pdf", "png", "jpg", "jpeg", "doc", "docx");
@@ -79,7 +78,7 @@ public class CandidatureController extends HttpServlet {
         }
         String retour = ctx + "/etudiant/candidatures/nouvelle?offreId=" + offre.getId();
 
-        List<Path> fichiers = new ArrayList<>();   // pour les effacer si la candidature est refusée
+        List<Path> fichiers = new ArrayList<>();
         try {
             List<Document> documents = enregistrerFichiers(request, fichiers);
             candidatureService.deposer(etudiant.getId(), offre.getId(), documents);
@@ -98,7 +97,6 @@ public class CandidatureController extends HttpServlet {
         }
     }
 
-    /** Lit ?offreId=... et renvoie l'offre, ou null si absente ou invalide. */
     private Offre chargerOffre(HttpServletRequest request) {
         try {
             return offreService.trouverParId(Long.valueOf(request.getParameter("offreId")));
@@ -107,7 +105,7 @@ public class CandidatureController extends HttpServlet {
         }
     }
 
-    /** Enregistre chaque fichier du champ "documents" sur le disque et renvoie les Document à sauvegarder. */
+
     private List<Document> enregistrerFichiers(HttpServletRequest request, List<Path> fichiers)
             throws IOException, ServletException {
 
@@ -132,7 +130,6 @@ public class CandidatureController extends HttpServlet {
                         "Type de fichier non autorisé : " + nomOriginal + " (PDF, images ou Word seulement).");
             }
 
-            // Nom aléatoire : jamais le nom envoyé par l'utilisateur
             Path destination = DOSSIER_UPLOADS.resolve(UUID.randomUUID() + "." + ext);
             try (InputStream in = part.getInputStream()) {
                 Files.copy(in, destination);

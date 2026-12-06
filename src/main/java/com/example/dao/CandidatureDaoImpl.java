@@ -10,8 +10,6 @@ public class CandidatureDaoImpl extends GenericDaoImpl<Candidature> implements C
         super(Candidature.class);
     }
 
-    // "left join fetch" charge les documents tout de suite : la JSP peut les afficher
-    // sans LazyInitializationException (la session est fermée après le DAO).
 
     @Override
     public List<Candidature> findByEtudiantId(Long etudiantId) {

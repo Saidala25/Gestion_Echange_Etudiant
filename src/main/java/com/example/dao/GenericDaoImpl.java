@@ -6,11 +6,6 @@ import java.util.function.Function;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 
-/**
- * Implémentation Hibernate des opérations de base.
- * Les DAO spécifiques héritent de cette classe et ajoutent leurs requêtes
- * en utilisant executeRead (lecture) ou executeWrite (écriture).
- */
 public abstract class GenericDaoImpl<T> implements GenericDao<T> {
 
     private final Class<T> type;

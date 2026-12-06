@@ -17,10 +17,6 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 
-/**
- * Espace de l'université partenaire : proposer ses offres (elles attendent la validation d'un responsable)
- * et prendre la décision finale sur les candidatures retenues par un responsable.
- */
 @WebServlet("/universite/*")
 public class UniversiteController extends HttpServlet {
 
@@ -99,7 +95,6 @@ public class UniversiteController extends HttpServlet {
         request.getRequestDispatcher("/WEB-INF/jsp/universite/dashboard.jsp").forward(request, response);
     }
 
-    /** Candidatures retenues par un responsable (à décider), puis celles déjà acceptées par l'université. */
     private void afficherCandidatures(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         Utilisateur universite = WebUtil.utilisateur(request);
@@ -151,7 +146,6 @@ public class UniversiteController extends HttpServlet {
         return offre;
     }
 
-    /** L'offre demandée, à condition qu'elle appartienne bien à cette université. */
     private Offre trouverOffreUniversite(String id, Utilisateur universite) {
         if (id == null || id.isBlank()) throw new IllegalArgumentException("Offre absente.");
         Offre offre = offreService.trouverParId(Long.valueOf(id));

@@ -43,3 +43,6 @@ build/
 
 ### Config locale (root123) ###
 src/main/resources/db.local.properties
+
+### Tomcat (IntelliJ Smart Tomcat) ###
+.smarttomcat/

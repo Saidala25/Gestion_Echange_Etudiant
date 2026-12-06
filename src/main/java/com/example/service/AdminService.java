@@ -11,7 +11,7 @@ import com.example.util.SessionConstants;
 import java.util.List;
 import org.mindrot.jbcrypt.BCrypt;
 
-/** Gestion des comptes et des universités par l'administrateur. */
+
 public class AdminService {
     private final UtilisateurDao utilisateurDao;
     private final GenericDao<UniversitePartenaire> universiteDao;
@@ -54,12 +54,12 @@ public class AdminService {
         utilisateurDao.update(utilisateur);
     }
 
-    /** Renvoie le compte ou null s'il n'existe pas. */
+
     public Utilisateur trouverCompte(Long id) {
         return id == null ? null : utilisateurDao.findById(id);
     }
 
-    /** Modifie le nom et l'email d'un compte (l'email reste unique). */
+
     public Utilisateur modifierCompte(Long id, String nom, String email) {
         if (vide(nom) || vide(email))
             throw new IllegalArgumentException("Le nom et l'email sont obligatoires.");
@@ -74,10 +74,7 @@ public class AdminService {
         return utilisateurDao.update(compte);
     }
 
-    /**
-     * Supprime un compte. Refusé pour son propre compte, et pour un compte déjà lié à des
-     * offres ou à des candidatures (la base l'interdit : il faut le désactiver à la place).
-     */
+
     public void supprimerCompte(Long id, Long administrateurCourantId) {
         if (id == null) throw new IllegalArgumentException("L'identifiant du compte est obligatoire.");
         if (id.equals(administrateurCourantId))

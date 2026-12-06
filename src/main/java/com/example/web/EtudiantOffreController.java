@@ -10,7 +10,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
-/** Consultation des offres par l'étudiant : seules les offres validées (OUVERTE) sont visibles. */
 @WebServlet({"/etudiant/offres", "/etudiant/offres/detail"})
 public class EtudiantOffreController extends HttpServlet {
 

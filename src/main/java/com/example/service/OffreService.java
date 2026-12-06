@@ -11,13 +11,7 @@ import com.example.util.StatutConstants;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * Règles métier de gestion des offres de mobilité.
- *
- * Cycle de vie d'une offre proposée par une université :
- * EN_VALIDATION -> (responsable) OUVERTE ou REJETEE ; OUVERTE -> FERMEE.
- * Une offre créée directement par un responsable est OUVERTE tout de suite.
- */
+
 public class OffreService {
     private final OffreDao offreDao;
     private final GenericDao<Responsable> responsableDao;
@@ -35,9 +29,7 @@ public class OffreService {
         this.universiteDao = universiteDao;
     }
 
-    // ------------------------------------------------------------------ consultation
 
-    /** Offres ouvertes (donc validées) et non expirées, les plus récentes d'abord. */
     public List<Offre> listerOuvertes() {
         LocalDate aujourdHui = LocalDate.now();
         return offreDao.findByStatut(StatutConstants.OUVERTE).stream()
@@ -49,19 +41,14 @@ public class OffreService {
         return id == null ? null : offreDao.findById(id);
     }
 
-    /** Offres proposées par une université (tous statuts), les plus récentes d'abord. */
     public List<Offre> listerParUniversite(Long universiteId) {
         return universiteId == null ? List.of() : offreDao.findByUniversiteId(universiteId);
     }
 
-    /** Offres proposées par les universités et en attente de la décision d'un responsable. */
     public List<Offre> listerEnValidation() {
         return offreDao.findByStatut(StatutConstants.EN_VALIDATION);
     }
 
-    // ------------------------------------------------------------------ côté responsable
-
-    /** Un responsable crée une offre : elle est publiée immédiatement. */
     public Offre creer(Offre offre) {
         verifierTitreEtDate(offre);
         if (offre.getResponsable() == null || offre.getResponsable().getId() == null)
@@ -99,12 +86,10 @@ public class OffreService {
         offreDao.update(offre);
     }
 
-    /** Le responsable valide une offre proposée : elle devient OUVERTE et visible des étudiants. */
     public Offre valider(Long offreId, Long responsableId) {
         return decider(offreId, responsableId, StatutConstants.OUVERTE);
     }
 
-    /** Le responsable rejette une offre proposée : elle passe à REJETEE. */
     public Offre rejeter(Long offreId, Long responsableId) {
         return decider(offreId, responsableId, StatutConstants.REJETEE);
     }
@@ -120,9 +105,6 @@ public class OffreService {
         return offreDao.update(offre);
     }
 
-    // ------------------------------------------------------------------ côté université
-
-    /** Une université propose une offre : elle reste invisible des étudiants jusqu'à sa validation. */
     public Offre proposer(Offre offre, Long universiteId) {
         verifierTitreEtDate(offre);
         offre.setId(null);
@@ -133,7 +115,6 @@ public class OffreService {
         return offreDao.save(offre);
     }
 
-    /** L'université corrige une offre en attente ou rejetée : elle repart en validation. */
     public Offre modifierProposition(Offre offre, Long universiteId) {
         verifierTitreEtDate(offre);
         Offre existante = offreDeLUniversite(offre.getId(), universiteId);
@@ -148,7 +129,6 @@ public class OffreService {
         return offreDao.update(existante);
     }
 
-    /** L'université retire une de ses offres (ouverte ou en attente) : elle passe à FERMEE. */
     public void fermerParUniversite(Long offreId, Long universiteId) {
         Offre offre = offreDeLUniversite(offreId, universiteId);
         if (!StatutConstants.OUVERTE.equals(offre.getStatut())
@@ -157,8 +137,6 @@ public class OffreService {
         offre.setStatut(StatutConstants.FERMEE);
         offreDao.update(offre);
     }
-
-    // ------------------------------------------------------------------ outils internes
 
     private Offre offreDeLUniversite(Long offreId, Long universiteId) {
         Offre offre = trouverParId(offreId);

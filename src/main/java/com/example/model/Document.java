@@ -19,23 +19,23 @@ public class Document {
 
     private String type;
 
-    // Plusieurs documents peuvent appartenir à une candidature
+
     @ManyToOne
     @JoinColumn(name = "candidature_id", nullable = false)
     private Candidature candidature;
 
-    // Constructeur vide
+
     public Document() {
     }
 
-    // Constructeur avec paramètres
+
     public Document(String nomFichier, String url, String type) {
         this.nomFichier = nomFichier;
         this.url = url;
         this.type = type;
     }
 
-    // Getters et Setters
+
 
     public Long getId() {
         return id;

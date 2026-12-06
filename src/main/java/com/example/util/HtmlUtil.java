@@ -1,6 +1,5 @@
 package com.example.util;
 
-/** Petites fonctions d'échappement pour les vues JSP sans langage de tags. */
 public final class HtmlUtil {
     private HtmlUtil() { }
 

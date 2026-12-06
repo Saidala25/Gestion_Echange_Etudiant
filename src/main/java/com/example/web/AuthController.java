@@ -16,7 +16,6 @@ import java.util.Map;
 @WebServlet({"/login", "/register", "/logout"})
 public class AuthController extends HttpServlet {
 
-    /** Page d'arrivée après connexion, selon le rôle. Un nouveau rôle = une ligne de plus ici. */
     private static final Map<String, String> ACCUEIL_PAR_ROLE = Map.of(
             SessionConstants.ROLE_ETUDIANT, "/etudiant/offres",
             SessionConstants.ROLE_RESPONSABLE, "/responsable/dashboard",
@@ -85,7 +84,6 @@ public class AuthController extends HttpServlet {
         }
     }
 
-    /** Affiche le formulaire d'inscription avec la règle du mot de passe (une seule source : le service). */
     private void afficherInscription(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.setAttribute("regleMotDePasse", UtilisateurService.REGLE_MOT_DE_PASSE);

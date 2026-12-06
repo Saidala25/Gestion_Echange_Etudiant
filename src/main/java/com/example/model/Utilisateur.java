@@ -22,26 +22,26 @@ public abstract class Utilisateur {
     @Column(nullable = false)
     private String motDePasse;
 
-    // Compte actif ou désactivé par l'administrateur
+
     @Column(nullable = false, columnDefinition = "boolean default true")
     private boolean actif = true;
 
-    // Constructeur vide obligatoire pour Hibernate
+
     public Utilisateur() {
     }
 
-    // Constructeur avec paramètres
+
     public Utilisateur(String nom, String email, String motDePasse) {
         this.nom = nom;
         this.email = email;
         this.motDePasse = motDePasse;
     }
 
-    /** Rôle de l'utilisateur (voir SessionConstants.ROLE_*). Chaque type d'utilisateur donne le sien. */
+
     @Transient
     public abstract String getRole();
 
-    // Getters et Setters
+
 
     public Long getId() {
         return id;

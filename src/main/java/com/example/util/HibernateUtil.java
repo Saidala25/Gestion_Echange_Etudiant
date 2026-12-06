@@ -13,7 +13,6 @@ public class HibernateUtil {
         try {
             Configuration cfg = new Configuration().configure();
 
-            // Lit db.local.properties (mot de passe local), s'il existe
             try (InputStream in = HibernateUtil.class.getClassLoader()
                     .getResourceAsStream("db.local.properties")) {
                 if (in != null) {

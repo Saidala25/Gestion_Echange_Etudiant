@@ -41,7 +41,6 @@ public class AdminController extends HttpServlet {
         }
     }
 
-    /** Le compte demandé, ou null si l'identifiant est absent, invalide ou inconnu. */
     private Utilisateur lireCompte(String id) {
         try {
             return adminService.trouverCompte(Long.valueOf(id));

@@ -66,15 +66,12 @@ public class CandidatureService {
         return dao.findByOffreId(offreId);
     }
 
-    /** Candidatures d'une université (via ses offres) qui ont l'un des statuts demandés. */
+
     public List<Candidature> listerPourUniversite(Long universiteId, List<String> statuts) {
         return universiteId == null ? List.of() : dao.findByUniversiteIdAndStatuts(universiteId, statuts);
     }
 
-    /**
-     * Étape 1 : le responsable étudie une candidature reçue (EN_ATTENTE).
-     * Il la retient (PRE_ACCEPTEE, elle passe à l'université) ou la refuse (REFUSEE, définitif).
-     */
+
     public Candidature changerStatut(Long candidatureId, String statut, Long responsableId) {
         if (!StatutConstants.PRE_ACCEPTEE.equals(statut) && !StatutConstants.REFUSEE.equals(statut)) {
             throw new IllegalArgumentException("Statut invalide");
@@ -95,10 +92,7 @@ public class CandidatureService {
         return dao.update(c);
     }
 
-    /**
-     * Étape 2 : l'université partenaire prend la décision finale sur une candidature
-     * retenue par un responsable (PRE_ACCEPTEE) pour l'une de SES offres.
-     */
+
     public Candidature decisionFinale(Long candidatureId, String statut, Long universiteId) {
         if (!StatutConstants.ACCEPTEE.equals(statut) && !StatutConstants.REFUSEE.equals(statut)) {
             throw new IllegalArgumentException("Statut invalide");

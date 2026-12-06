@@ -19,7 +19,7 @@ public class UtilisateurDaoImpl extends GenericDaoImpl<Utilisateur> implements U
 
     @Override
     public List<Utilisateur> findByRole(String role) {
-        // type_utilisateur est la colonne discriminante : on filtre avec type()
+
         return executeRead(session ->
                 session.createNativeQuery(
                                 "select * from utilisateur where type_utilisateur = :role", Utilisateur.class)

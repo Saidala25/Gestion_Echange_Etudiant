@@ -6,10 +6,7 @@ import com.example.model.Etudiant;
 import com.example.model.Utilisateur;
 import org.mindrot.jbcrypt.BCrypt;
 
-/**
- * PROPRIÉTAIRE : Personne A.
- * Les signatures ci-dessous sont le CONTRAT : ne pas les changer sans prévenir l'autre.
- */
+
 public class UtilisateurService {
 
     public static final String REGLE_MOT_DE_PASSE =
@@ -19,20 +16,14 @@ public class UtilisateurService {
 
 
 
-    /**
-     * Crée un compte étudiant : refuse un email déjà utilisé, hache le mot de passe (BCrypt).
-     * @throws IllegalArgumentException si l'email existe déjà ou si un champ est vide
-     */
     public Etudiant inscrire(Etudiant etudiant) {
 
-        //les champs ne doivent pas  etre ni null ni vide
         if (etudiant.getNom() == null || etudiant.getNom().trim().isEmpty()  //trim() : eliminer les espaces
                 || etudiant.getEmail() == null || etudiant.getEmail().trim().isEmpty()
                 || etudiant.getMotDePasse() == null || etudiant.getMotDePasse().trim().isEmpty()) {
             throw new IllegalArgumentException("Tous les champs sont obligatoires");
         }
 
-        //Vérification de mot de passe
         String mdp = etudiant.getMotDePasse();
         if (mdp.length() < 8
                 || !mdp.matches(".*[0-9].*")
@@ -51,10 +42,6 @@ public class UtilisateurService {
         return (Etudiant) dao.save(etudiant);
     }
 
-    /**
-     * Vérifie email + mot de passe.
-     * @return l'utilisateur si les identifiants sont corrects et le compte actif, sinon null
-     */
     public Utilisateur authentifier(String email, String motDePasse) {
 
         Utilisateur user = dao.findByEmail(email);

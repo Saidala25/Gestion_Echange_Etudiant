@@ -22,33 +22,33 @@ public class Candidature {
     @JoinColumn(name = "etudiant_id", nullable = false)
     private Etudiant etudiant;
 
-    // Plusieurs candidatures peuvent concerner une même offre
+
     @ManyToOne
     @JoinColumn(name = "offre_id", nullable = false)
     private Offre offre;
 
-    // Une candidature peut contenir plusieurs documents
+
     @OneToMany(mappedBy = "candidature",
             cascade = CascadeType.ALL,
             orphanRemoval = true)
     private List<Document> documents;
 
-    // Responsable qui traite la candidature (facultatif au début)
+
     @ManyToOne
     @JoinColumn(name = "responsable_validateur_id")
     private Responsable responsableValidateur;
 
-    // Constructeur vide
+
     public Candidature() {
     }
 
-    // Constructeur avec les informations principales
+
     public Candidature(LocalDate dateCandidature, String statut) {
         this.dateCandidature = dateCandidature;
         this.statut = statut;
     }
 
-    // Getters et Setters
+
 
     public Long getId() {
         return id;
